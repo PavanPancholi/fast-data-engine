@@ -42,6 +42,7 @@ add_library(fde
   src/log.cpp
   src/mapped_file.cpp
   src/number_format.cpp
+  src/profiler.cpp
   src/sort.cpp
   src/statistics.cpp
   src/table.cpp
@@ -50,6 +51,13 @@ add_library(fde
 target_include_directories(fde PUBLIC include)
 target_compile_features(fde PUBLIC cxx_std_20)
 target_link_libraries(fde PUBLIC Threads::Threads PRIVATE fde_options)
+
+add_executable(fde_cli apps/main.cpp apps/arguments.cpp apps/commands.cpp)
+set_target_properties(fde_cli PROPERTIES OUTPUT_NAME fde)
+target_link_libraries(fde_cli PRIVATE fde fde_options)
+
+include(GNUInstallDirs)
+install(TARGETS fde_cli RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 if(FDE_BUILD_TESTS)
   include(cmake/Dependencies.cmake)
