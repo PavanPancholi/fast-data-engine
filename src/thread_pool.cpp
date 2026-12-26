@@ -104,8 +104,8 @@ void ThreadPool::parallel_for(std::size_t task_count,
 
   std::unique_lock lock(batch->mutex);
   batch->all_done.wait(lock, [&] { return batch->finished == batch->task_count; });
-  // Take the exception out of the shared state, so that a worker that is slow to let go of the batch
-  // is not the one to destroy it while our caller is still reading the message.
+  // Take the exception out of the shared state, so that a worker that is slow to let go of the
+  // batch is not the one to destroy it while our caller is still reading the message.
   if (batch->failure) std::rethrow_exception(std::exchange(batch->failure, nullptr));
 }
 

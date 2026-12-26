@@ -252,9 +252,9 @@ void write_rows(const Table& table, OutputFormat format, char delimiter, ThreadP
     pool.parallel_for(batch, [&](std::size_t i) {
       const std::size_t begin = (first + i) * kRowsPerBlock;
       const std::size_t end = std::min(begin + kRowsPerBlock, table.row_count());
-      // Build the text in a local variable. Appending straight to buffers[i] updates its size on every
-      // call, and neighbouring strings share a cache line, so the threads would keep stealing that
-      // line from each other (false sharing). That made 4 threads slower than 1.
+      // Build the text in a local variable. Appending straight to buffers[i] updates its size on
+      // every call, and neighbouring strings share a cache line, so the threads would keep stealing
+      // that line from each other (false sharing). That made 4 threads slower than 1.
       std::string text = std::move(buffers[i]);
       text.clear();
       for (std::size_t row = begin; row < end; ++row) {
