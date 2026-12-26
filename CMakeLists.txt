@@ -39,6 +39,7 @@ add_library(fde
   src/log.cpp
   src/mapped_file.cpp
   src/number_format.cpp
+  src/sort.cpp
   src/table.cpp
   src/thread_pool.cpp
   src/writer.cpp)
