@@ -36,6 +36,7 @@ add_library(fde
   src/evaluate.cpp
   src/expression.cpp
   src/generator.cpp
+  src/index.cpp
   src/log.cpp
   src/mapped_file.cpp
   src/number_format.cpp

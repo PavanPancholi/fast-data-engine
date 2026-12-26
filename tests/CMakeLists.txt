@@ -5,6 +5,7 @@ add_executable(fde_tests
   unit/csv_reader_test.cpp
   unit/evaluate_test.cpp
   unit/expression_test.cpp
+  unit/index_test.cpp
   unit/number_format_test.cpp
   unit/sort_test.cpp
   unit/thread_pool_test.cpp
