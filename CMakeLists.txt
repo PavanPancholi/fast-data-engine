@@ -33,6 +33,8 @@ add_library(fde
   src/column.cpp
   src/csv_reader.cpp
   src/dictionary.cpp
+  src/evaluate.cpp
+  src/expression.cpp
   src/generator.cpp
   src/log.cpp
   src/mapped_file.cpp
