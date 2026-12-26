@@ -31,10 +31,15 @@ endif()
 
 add_library(fde
   src/column.cpp
+  src/csv_reader.cpp
   src/dictionary.cpp
+  src/generator.cpp
   src/log.cpp
+  src/mapped_file.cpp
+  src/number_format.cpp
   src/table.cpp
-  src/thread_pool.cpp)
+  src/thread_pool.cpp
+  src/writer.cpp)
 target_include_directories(fde PUBLIC include)
 target_compile_features(fde PUBLIC cxx_std_20)
 target_link_libraries(fde PUBLIC Threads::Threads PRIVATE fde_options)
