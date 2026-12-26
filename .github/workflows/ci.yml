@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: GCC, cxx: g++, type: Release, sanitize: "" }
+          - { name: Clang, cxx: clang++, type: Release, sanitize: "" }
+          - { name: "Memory check (ASan + UBSan)", cxx: g++, type: RelWithDebInfo, sanitize: "address,undefined" }
+          - { name: "Thread check (TSan)", cxx: g++, type: RelWithDebInfo, sanitize: thread }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r tests/integration/requirements.txt
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      # Thread sanitizer cannot cope with the very random memory layout of recent kernels.
+      - run: sudo sysctl vm.mmap_rnd_bits=28
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja
+          -DCMAKE_BUILD_TYPE=${{ matrix.type }}
+          -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
+          -DFDE_SANITIZE=${{ matrix.sanitize }}
+          -DFDE_WARNINGS_AS_ERRORS=ON
+      - run: cmake --build build
+      - run: ctest --test-dir build --output-on-failure -j4
+
+  benchmarks:
+    name: Benchmarks still run
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build valgrind
+      - run: cmake -S . -B build -G Ninja -DFDE_BUILD_TESTS=OFF -DFDE_BUILD_BENCHMARKS=ON
+      - run: cmake --build build
+      - run: build/bench/fde_bench --benchmark_min_time=0.05s
+      - name: Look for memory leaks with Valgrind
+        run: |
+          build/fde generate --rows 50000 -o data.csv
+          valgrind --leak-check=full --error-exitcode=1 build/fde query data.csv \
+            --where "age > 30" --group-by gene --agg "mean(expression)" --sort gene -o out.csv
+
+  style:
+    name: Formatting
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: clang-format-18 --dry-run --Werror $(git ls-files '*.cpp' '*.hpp')
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t fde .
+      - run: docker run --rm fde generate --rows 1000 | docker run --rm -i fde stats -
