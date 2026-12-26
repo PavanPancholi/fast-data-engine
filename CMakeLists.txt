@@ -30,7 +30,10 @@ if(FDE_WARNINGS_AS_ERRORS)
 endif()
 
 add_library(fde
+  src/column.cpp
+  src/dictionary.cpp
   src/log.cpp
+  src/table.cpp
   src/thread_pool.cpp)
 target_include_directories(fde PUBLIC include)
 target_compile_features(fde PUBLIC cxx_std_20)
