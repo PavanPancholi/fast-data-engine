@@ -31,16 +31,19 @@ endif()
 
 add_library(fde
   src/column.cpp
+  src/correlation.cpp
   src/csv_reader.cpp
   src/dictionary.cpp
   src/evaluate.cpp
   src/expression.cpp
   src/generator.cpp
+  src/group_by.cpp
   src/index.cpp
   src/log.cpp
   src/mapped_file.cpp
   src/number_format.cpp
   src/sort.cpp
+  src/statistics.cpp
   src/table.cpp
   src/thread_pool.cpp
   src/writer.cpp)
